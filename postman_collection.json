@@ -1,0 +1,117 @@
+{
+  "info": {
+    "name": "Org API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Departments",
+      "item": [
+        {
+          "name": "Create department (root)",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/departments/",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"IT\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Create department (child)",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/departments/",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Backend\",\n  \"parent_id\": 1\n}"
+            }
+          }
+        },
+        {
+          "name": "Get department tree",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/departments/1?depth=3&include_employees=true",
+              "host": ["{{base_url}}"],
+              "path": ["departments", "1"],
+              "query": [
+                {"key": "depth", "value": "3", "description": "0–5, default 1"},
+                {"key": "include_employees", "value": "true", "description": "true/false, default true"}
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update department (rename / reparent)",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base_url}}/departments/2",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Backend Team\",\n  \"parent_id\": null\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete department — cascade",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{base_url}}/departments/2?mode=cascade",
+              "host": ["{{base_url}}"],
+              "path": ["departments", "2"],
+              "query": [
+                {"key": "mode", "value": "cascade", "description": "cascade | reassign"}
+              ]
+            }
+          }
+        },
+        {
+          "name": "Delete department — reassign",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{base_url}}/departments/2?mode=reassign&reassign_to_department_id=1",
+              "host": ["{{base_url}}"],
+              "path": ["departments", "2"],
+              "query": [
+                {"key": "mode", "value": "reassign"},
+                {"key": "reassign_to_department_id", "value": "1"}
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Employees",
+      "item": [
+        {
+          "name": "Create employee",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/departments/1/employees/",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Иван Иванов\",\n  \"position\": \"Go Developer\",\n  \"hired_at\": \"2024-05-01\"\n}"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

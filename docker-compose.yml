@@ -1,0 +1,35 @@
+services:
+  pg:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: orgdb
+    ports: ["5433:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d orgdb"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+
+  migrate:
+    image: ghcr.io/kukymbr/goose-docker:3.21.1
+    environment:
+      GOOSE_DRIVER: postgres
+      GOOSE_DBSTRING: "host=pg user=postgres password=postgres dbname=orgdb sslmode=disable"
+    volumes: ["./migrations:/migrations"]
+    depends_on:
+      pg: {condition: service_healthy}
+
+  api:
+    build: .
+    environment:
+      DATABASE_URL: "host=pg user=postgres password=postgres dbname=orgdb port=5432 sslmode=disable"
+    ports: ["8080:8080"]
+    depends_on:
+      pg: {condition: service_healthy}
+      migrate: {condition: service_completed_successfully}
+
+volumes:
+  pgdata:

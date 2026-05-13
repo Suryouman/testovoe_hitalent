@@ -1,0 +1,19 @@
+# Build output
+bin/
+out/
+
+# Go
+*.test
+*.out
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# Env
+.env
+.env.*
+
+# Claude Code
+.claude/
