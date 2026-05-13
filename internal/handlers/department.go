@@ -19,10 +19,21 @@ func NewDepartmentHandler(svc *service.DepartmentService) *DepartmentHandler {
 }
 
 type createDepartmentRequest struct {
-	Name     string `json:"name"`
-	ParentID *int64 `json:"parent_id"`
+	Name     string `json:"name"     example:"IT"`
+	ParentID *int64 `json:"parent_id" example:"1"`
 }
 
+// Create godoc
+// @Summary     Создать подразделение
+// @Tags        departments
+// @Accept      json
+// @Produce     json
+// @Param       body body     createDepartmentRequest true "Данные подразделения"
+// @Success     201  {object} models.Department
+// @Failure     400  {object} map[string]string
+// @Failure     404  {object} map[string]string
+// @Failure     409  {object} map[string]string
+// @Router      /departments/ [post]
 func (h *DepartmentHandler) Create(w http.ResponseWriter, r *http.Request) {
 	r.Body = http.MaxBytesReader(w, r.Body, maxBodyBytes)
 	var req createDepartmentRequest
@@ -43,6 +54,17 @@ func (h *DepartmentHandler) Create(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusCreated, d)
 }
 
+// Get godoc
+// @Summary     Получить подразделение с поддеревом
+// @Tags        departments
+// @Produce     json
+// @Param       id                path     int  true  "ID подразделения"
+// @Param       depth             query    int  false "Глубина вложенности (0-5, по умолчанию 1)"
+// @Param       include_employees query    bool false "Включить сотрудников (по умолчанию true)"
+// @Success     200  {object} service.DepartmentTree
+// @Failure     400  {object} map[string]string
+// @Failure     404  {object} map[string]string
+// @Router      /departments/{id} [get]
 func (h *DepartmentHandler) Get(w http.ResponseWriter, r *http.Request) {
 	id, err := pathID(r)
 	if err != nil {
@@ -85,6 +107,23 @@ func (h *DepartmentHandler) Get(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, tree)
 }
 
+type updateDepartmentRequest struct {
+	Name     *string `json:"name"      example:"Backend Team"`
+	ParentID *int64  `json:"parent_id" example:"1"`
+}
+
+// Update godoc
+// @Summary     Переименовать / переместить подразделение
+// @Tags        departments
+// @Accept      json
+// @Produce     json
+// @Param       id   path     int                     true "ID подразделения"
+// @Param       body body     updateDepartmentRequest true "Поля для обновления (частичный update)"
+// @Success     200  {object} models.Department
+// @Failure     400  {object} map[string]string
+// @Failure     404  {object} map[string]string
+// @Failure     409  {object} map[string]string
+// @Router      /departments/{id} [patch]
 func (h *DepartmentHandler) Update(w http.ResponseWriter, r *http.Request) {
 	r.Body = http.MaxBytesReader(w, r.Body, maxBodyBytes)
 	id, err := pathID(r)
@@ -141,6 +180,16 @@ func (h *DepartmentHandler) Update(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, d)
 }
 
+// Delete godoc
+// @Summary     Удалить подразделение
+// @Tags        departments
+// @Param       id                       path  int    true  "ID подразделения"
+// @Param       mode                     query string true  "Режим удаления: cascade или reassign"
+// @Param       reassign_to_department_id query int   false "Куда перенести (обязателен при mode=reassign)"
+// @Success     204
+// @Failure     400  {object} map[string]string
+// @Failure     404  {object} map[string]string
+// @Router      /departments/{id} [delete]
 func (h *DepartmentHandler) Delete(w http.ResponseWriter, r *http.Request) {
 	id, err := pathID(r)
 	if err != nil {

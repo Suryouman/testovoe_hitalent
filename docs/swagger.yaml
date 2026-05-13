@@ -1,0 +1,277 @@
+basePath: /
+definitions:
+  handlers.createDepartmentRequest:
+    properties:
+      name:
+        example: IT
+        type: string
+      parent_id:
+        example: 1
+        type: integer
+    type: object
+  handlers.createEmployeeRequest:
+    properties:
+      full_name:
+        example: Иван Иванов
+        type: string
+      hired_at:
+        example: "2024-05-01"
+        type: string
+      position:
+        example: Go Developer
+        type: string
+    type: object
+  handlers.updateDepartmentRequest:
+    properties:
+      name:
+        example: Backend Team
+        type: string
+      parent_id:
+        example: 1
+        type: integer
+    type: object
+  models.Department:
+    properties:
+      created_at:
+        type: string
+      id:
+        type: integer
+      name:
+        type: string
+      parent_id:
+        type: integer
+    type: object
+  models.Employee:
+    properties:
+      created_at:
+        type: string
+      department_id:
+        type: integer
+      full_name:
+        type: string
+      hired_at:
+        type: string
+      id:
+        type: integer
+      position:
+        type: string
+    type: object
+  service.DepartmentTree:
+    properties:
+      children:
+        items:
+          $ref: '#/definitions/service.DepartmentTree'
+        type: array
+      created_at:
+        type: string
+      employees:
+        items:
+          $ref: '#/definitions/models.Employee'
+        type: array
+      id:
+        type: integer
+      name:
+        type: string
+      parent_id:
+        type: integer
+    type: object
+host: localhost:8080
+info:
+  contact: {}
+  description: REST API сервис.
+  title: Org API
+  version: "1.0"
+paths:
+  /departments/:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Данные подразделения
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.createDepartmentRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/models.Department'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "409":
+          description: Conflict
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Создать подразделение
+      tags:
+      - departments
+  /departments/{id}:
+    delete:
+      parameters:
+      - description: ID подразделения
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: 'Режим удаления: cascade или reassign'
+        in: query
+        name: mode
+        required: true
+        type: string
+      - description: Куда перенести (обязателен при mode=reassign)
+        in: query
+        name: reassign_to_department_id
+        type: integer
+      responses:
+        "204":
+          description: No Content
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Удалить подразделение
+      tags:
+      - departments
+    get:
+      parameters:
+      - description: ID подразделения
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Глубина вложенности (0-5, по умолчанию 1)
+        in: query
+        name: depth
+        type: integer
+      - description: Включить сотрудников (по умолчанию true)
+        in: query
+        name: include_employees
+        type: boolean
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/service.DepartmentTree'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Получить подразделение с поддеревом
+      tags:
+      - departments
+    patch:
+      consumes:
+      - application/json
+      parameters:
+      - description: ID подразделения
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Поля для обновления (частичный update)
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.updateDepartmentRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Department'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "409":
+          description: Conflict
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Переименовать / переместить подразделение
+      tags:
+      - departments
+  /departments/{id}/employees/:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: ID подразделения
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Данные сотрудника
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.createEmployeeRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/models.Employee'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Добавить сотрудника в подразделение
+      tags:
+      - employees
+swagger: "2.0"

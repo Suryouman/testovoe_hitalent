@@ -17,11 +17,22 @@ func NewEmployeeHandler(svc *service.DepartmentService) *EmployeeHandler {
 }
 
 type createEmployeeRequest struct {
-	FullName string  `json:"full_name"`
-	Position string  `json:"position"`
-	HiredAt  *string `json:"hired_at,omitempty"`
+	FullName string  `json:"full_name" example:"Иван Иванов"`
+	Position string  `json:"position"  example:"Go Developer"`
+	HiredAt  *string `json:"hired_at"  example:"2024-05-01"`
 }
 
+// Create godoc
+// @Summary     Добавить сотрудника в подразделение
+// @Tags        employees
+// @Accept      json
+// @Produce     json
+// @Param       id   path     int                   true "ID подразделения"
+// @Param       body body     createEmployeeRequest true "Данные сотрудника"
+// @Success     201  {object} models.Employee
+// @Failure     400  {object} map[string]string
+// @Failure     404  {object} map[string]string
+// @Router      /departments/{id}/employees/ [post]
 func (h *EmployeeHandler) Create(w http.ResponseWriter, r *http.Request) {
 	r.Body = http.MaxBytesReader(w, r.Body, maxBodyBytes)
 	depID, err := pathID(r)

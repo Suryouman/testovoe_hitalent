@@ -1,3 +1,9 @@
+// @title           Org API
+// @version         1.0
+// @description     REST API сервис.
+// @host            localhost:8080
+// @BasePath        /
+
 package main
 
 import (
@@ -9,9 +15,11 @@ import (
 	"syscall"
 	"time"
 
+	httpSwagger "github.com/swaggo/http-swagger/v2"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
 
+	_ "github.com/Suryouman/testovoe_hitalent/docs"
 	"github.com/Suryouman/testovoe_hitalent/internal/handlers"
 	"github.com/Suryouman/testovoe_hitalent/internal/repository"
 	"github.com/Suryouman/testovoe_hitalent/internal/service"
@@ -40,6 +48,7 @@ func main() {
 	mux.HandleFunc("PATCH /departments/{id}", depH.Update)
 	mux.HandleFunc("DELETE /departments/{id}", depH.Delete)
 	mux.HandleFunc("POST /departments/{id}/employees/", empH.Create)
+	mux.Handle("/swagger/", httpSwagger.WrapHandler)
 
 	srv := &http.Server{
 		Addr:    ":8080",

@@ -1,4 +1,4 @@
-.PHONY: build run test lint up down restart logs migrate clean
+.PHONY: build run test lint swagger up down restart logs migrate clean
 
 BINARY = bin/server
 
@@ -17,6 +17,10 @@ test:
 ## lint: run go vet
 lint:
 	go vet ./...
+
+## swagger: regenerate Swagger docs (requires swag: go install github.com/swaggo/swag/cmd/swag@latest)
+swagger:
+	swag init -g cmd/server/main.go --output docs
 
 ## up: start all docker compose services
 up:

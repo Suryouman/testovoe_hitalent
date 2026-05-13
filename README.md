@@ -1,6 +1,6 @@
 # Тестовое задание
 
-REST API сервис управления организационной структурой: подразделения (иерархия) и сотрудники.
+REST API сервис.
 
 ## Стек
 
@@ -9,6 +9,7 @@ REST API сервис управления организационной стр
 - GORM
 - Goose (SQL-миграции)
 - Docker / docker-compose
+- Swagger (swaggo/swag)
 
 ---
 
@@ -23,18 +24,20 @@ make logs s=api  # логи только API
 ```
 
 API доступен на `http://localhost:8080`.  
-PostgreSQL доступен на `localhost:5433` (хостовый порт, внутри Docker — 5432).
+Swagger UI доступен на `http://localhost:8080/swagger/`.  
+PostgreSQL доступен на `localhost:5433`.
 
 ---
 
 ## Команды
 
 ```bash
-make build   # скомпилировать бинарник в bin/server
-make run     # собрать и запустить локально (нужна БД)
-make test    # запустить тесты
-make lint    # go vet
-make clean   # удалить bin/ и docker-volumes
+make build    # скомпилировать бинарник в bin/server
+make run      # собрать и запустить локально (нужна БД)
+make test     # запустить тесты
+make lint     # go vet
+make swagger  # перегенерировать Swagger docs
+make clean    # удалить bin/ и docker-volumes
 ```
 
 ---
